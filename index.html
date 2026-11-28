@@ -1,442 +1,745 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌍 Universal Time</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare live world clocks and find the right time for your next community event.">
+  <meta name="theme-color" content="#0c111b">
+  <title>Timebridge — World Clock &amp; Event Planner</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --panel: #131c2a;
+      --line: #273449;
+      --text: #f2f5fc;
+      --muted: #aab8cd;
+      --mint: #74f0c1;
+      --blue: #aabfff;
+      font-family: "DM Sans", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif !important;
-        background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%) !important;
-        background-attachment: fixed !important;
-        color: #ffffff !important;
-        min-height: 100vh !important;
-        padding: 20px !important;
-        overflow-x: hidden !important;
+      margin: 0;
+      background: radial-gradient(ellipse at 82% 12%, #121e32 0, transparent 47%), var(--bg);
+      color: var(--text);
     }
 
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        animation: fadeIn 1s ease-out;
+    [hidden] { display: none !important; }
+    h1, h2, h3, p { margin: 0; }
+
+    .wrap {
+      width: min(1080px, calc(100% - 64px));
+      margin-inline: auto;
     }
 
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+    header {
+      border-bottom: 1px solid #253047;
+      background: #0c111bd9;
     }
 
-    .header {
-        text-align: center;
-        margin-bottom: 40px;
+    .top {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .title {
-        font-size: 2.5rem;
-        font-weight: 300 !important;
-        margin-bottom: 20px;
-        background: linear-gradient(45deg, #64b5f6, #42a5f5, #2196f3) !important;
-        -webkit-background-clip: text !important;
-        -webkit-text-fill-color: transparent !important;
-        background-clip: text !important;
-        color: #64b5f6 !important; /* Fallback for browsers that don't support background-clip */
+    .brand {
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font: 700 1.3rem "Space Grotesk", system-ui, sans-serif;
     }
 
-    .mode-selector {
-        display: flex;
-        justify-content: center;
-        gap: 20px;
-        margin-bottom: 30px;
-        flex-wrap: wrap;
+    .logo,
+    .planner-icon {
+      display: grid;
+      place-items: center;
+      width: 37px;
+      height: 37px;
+      background: #14362f;
+      border: 1px solid #265044;
+      border-radius: 11px;
+      color: var(--mint);
+      font-size: 1.45rem;
     }
 
-    .mode-btn {
-        background: rgba(255, 255, 255, 0.1) !important;
-        border: 2px solid rgba(100, 181, 246, 0.3) !important;
-        color: #ffffff !important;
-        padding: 12px 24px !important;
-        border-radius: 25px !important;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        font-size: 1rem !important;
-        font-family: inherit !important;
+    .live {
+      color: var(--mint);
+      background: #12271f;
+      border: 1px solid #244b3e;
+      border-radius: 30px;
+      padding: 7px 12px;
+      font-size: .875rem;
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
 
-    .mode-btn:hover {
-        background: rgba(100, 181, 246, 0.2);
-        border-color: rgba(100, 181, 246, 0.6);
-        transform: translateY(-2px);
+    .live i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 9px #74f0c175;
     }
 
-    .mode-btn.active {
-        background: linear-gradient(45deg, #2196f3, #42a5f5) !important;
-        border-color: #64b5f6 !important;
-        box-shadow: 0 8px 25px rgba(33, 150, 243, 0.3) !important;
-        color: #ffffff !important;
+    .intro {
+      position: relative;
+      overflow: hidden;
+      padding: 48px 0 33px;
     }
 
-    .time-input-container {
-        display: none;
-        justify-content: center;
-        margin-bottom: 30px;
+    h1 {
+      position: relative;
+      font: 700 clamp(2.65rem, 6vw, 4.6rem)/.99 "Space Grotesk", system-ui, sans-serif;
+      letter-spacing: -.062em;
     }
 
-    .time-input-container.active {
-        display: flex;
+    h1 em { font-style: normal; color: var(--mint); }
+
+    .intro p {
+      position: relative;
+      color: var(--muted);
+      margin-top: 20px;
+      font-size: 1.075rem;
     }
 
-    .time-input {
-        background: rgba(255, 255, 255, 0.1);
-        border: 2px solid rgba(100, 181, 246, 0.3);
-        color: #ffffff;
-        padding: 12px 16px;
-        border-radius: 12px;
-        font-size: 1.1rem;
-        backdrop-filter: blur(10px);
-        text-align: center;
+    .orbits {
+      pointer-events: none;
+      position: absolute;
+      right: 0;
+      top: -100px;
+      width: 48%;
+      height: 430px;
+      background-image: radial-gradient(circle, #51809783 1px, transparent 1.4px);
+      background-size: 10px 10px;
+      mask-image: radial-gradient(ellipse 53% 42%, #000, transparent 97%);
     }
 
-    .time-input:focus {
-        outline: none;
-        border-color: #64b5f6;
-        box-shadow: 0 0 20px rgba(100, 181, 246, 0.3);
+    .orbits span {
+      position: absolute;
+      inset: 25% 0;
+      border: 1px solid #6fdcb250;
+      border-radius: 50%;
+      rotate: -26deg;
     }
 
-    .time-zones {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 25px;
-        margin-bottom: 40px;
+    .orbits span:nth-child(2) { rotate: 16deg; inset: 23% 10%; }
+    .orbits span:nth-child(3) { rotate: 68deg; inset: 22% 15%; }
+
+    .clocks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
     }
 
-    .utc-section {
-        grid-column: 1 / -1;
-        display: flex;
-        justify-content: center;
-        margin: 30px 0;
+    .clock {
+      min-width: 0;
+      padding: 23px 26px 22px;
+      border: 1px solid #315451;
+      border-radius: 17px;
+      background: linear-gradient(130deg, #162a2d, #131d29 78%);
+      --accent: var(--mint);
     }
 
-    .time-card {
-        background: rgba(255, 255, 255, 0.05) !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        border-radius: 20px !important;
-        padding: 25px !important;
-        text-align: center;
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        transition: all 0.4s ease;
-        overflow: hidden;
-        color: #ffffff !important;
+    .remote {
+      border-color: #35466b;
+      background: linear-gradient(130deg, #1b2740, #151e2e 78%);
+      --accent: var(--blue);
     }
 
-    .time-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, #64b5f6, transparent);
-        transition: left 2s ease-in-out;
+    .caption {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--accent);
+      font-size: .875rem;
+      font-weight: 700;
     }
 
-    .time-card:hover::before {
-        left: 100%;
+    .clock-icon { font-size: 1.35rem; line-height: 1; }
+
+    .clock h2 {
+      font: 600 1.43rem "Space Grotesk", system-ui, sans-serif;
+      margin-top: 13px;
+      overflow-wrap: anywhere;
     }
 
-    .time-card:hover {
-        transform: translateY(-5px);
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(100, 181, 246, 0.3);
-        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    .clock-time {
+      display: flex;
+      gap: 9px;
+      align-items: baseline;
+      white-space: nowrap;
+      font: 600 clamp(2rem, 5.4vw, 4.375rem)/1.06 "Space Grotesk", system-ui, sans-serif;
+      letter-spacing: -.05em;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0 15px;
     }
 
-    .utc-card {
-        background: linear-gradient(135deg, rgba(33, 150, 243, 0.2), rgba(66, 165, 245, 0.1)) !important;
-        border: 2px solid rgba(100, 181, 246, 0.4) !important;
-        padding: 35px !important;
-        min-width: 350px;
-        box-shadow: 0 20px 60px rgba(33, 150, 243, 0.2) !important;
-        color: #ffffff !important;
+    .clock-time span {
+      font: 700 .95rem "DM Sans", system-ui, sans-serif;
+      color: var(--accent);
+      letter-spacing: 0;
     }
 
-    .location {
-        font-size: 1.2rem;
-        font-weight: 500 !important;
-        margin-bottom: 15px;
-        color: #92d7ff !important;
-    }
-
-    .utc-card .location {
-        font-size: 1.5rem !important;
-        color: #ffffff !important;
-    }
-
-    .time {
-        font-size: 2.2rem;
-        font-weight: 300;
-        margin-bottom: 8px;
-        font-family: 'Courier New', 'Monaco', 'Menlo', 'Consolas', monospace !important;
-        text-shadow: 0 2px 10px rgba(100, 181, 246, 0.3);
-    }
-
-    .utc-card .time {
-        font-size: 3rem !important;
-        color: #64b5f6 !important;
-    }
-
-    .date {
-        font-size: 1rem;
-        color: rgba(255, 255, 255, 0.7) !important;
-        font-weight: 400;
-    }
-
-    .utc-card .date {
-        color: rgba(255, 255, 255, 0.9) !important;
-        font-size: 1.1rem;
+    .clock-bottom {
+      border-top: 1px solid #9cbbdb27;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: .9rem;
     }
 
     .offset {
-        font-size: 0.9rem;
-        color: #92d7ff !important;
-        margin-top: 5px;
-        font-weight: 700;
+      color: var(--accent);
+      padding: 4px 8px;
+      background: #0d15246e;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    @media (max-width: 768px) {
-        .title {
-            font-size: 2rem;
-        }
-        
-        .time-zones {
-            grid-template-columns: 1fr;
-        }
-        
-        .mode-selector {
-            flex-direction: column;
-            align-items: center;
-        }
-        
-        .time {
-            font-size: 1.8rem;
-        }
-        
-        .utc-card .time {
-            font-size: 2.5rem;
-        }
+    .zones { margin: 24px 0 27px; }
+
+    .zone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .pulse {
-        animation: pulse 2s infinite;
+    .zone-head h2 { font: 600 1.1rem "Space Grotesk", system-ui, sans-serif; }
+    #difference { color: var(--muted); font-size: .875rem; text-align: right; }
+    .zone-buttons { display: flex; gap: 7px; flex-wrap: wrap; }
+    button, input, select { font: inherit; color: inherit; }
+    button, select { cursor: pointer; }
+
+    .zone-buttons button {
+      border: 1px solid var(--line);
+      background: #141d2b;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: .875rem;
+      color: #c4d1e3;
     }
 
-    @keyframes pulse {
-        0% { opacity: 1; }
-        50% { opacity: 0.7; }
-        100% { opacity: 1; }
+    .zone-buttons button:hover,
+    .zone-buttons button[aria-pressed="true"] {
+      background: #193730;
+      color: var(--mint);
+      border-color: #406d5b;
     }
-</style>
 
+    .all-zones {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 13px;
+    }
 
+    .all-zones select {
+      width: min(260px, 63%);
+      padding: 6px 32px 6px 10px;
+    }
+
+    .planner {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      padding: 24px 26px;
+    }
+
+    .planner-head { display: flex; align-items: flex-start; gap: 13px; }
+    .planner-head h2 { font: 700 1.5rem "Space Grotesk", system-ui, sans-serif; }
+    .planner-head p { color: var(--muted); margin: 4px 0 0; }
+    .planner-head strong { color: var(--text); font-weight: 600; }
+    .planner-icon { flex: none; }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-top: 20px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: .875rem;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    input, select {
+      min-width: 0;
+      border: 1px solid #34435b;
+      border-radius: 8px;
+      background: #0f1724;
+      padding: 10px 12px;
+      color: var(--text);
+    }
+
+    select {
+      appearance: none;
+      padding-right: 32px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #aab8cd 50%),
+        linear-gradient(135deg, #aab8cd 50%, transparent 50%);
+      background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+      background-size: 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .primary {
+      background: var(--mint);
+      color: #0b251d;
+      font-weight: 700;
+      border: 1px solid var(--mint);
+      padding: 10px 16px;
+      border-radius: 8px;
+    }
+
+    .primary:hover { background: #a1ffdb; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    #event-error { color: #ffb8a7; margin-top: 14px; }
+    #overlap { margin-top: 16px; max-width: 420px; }
+
+    .converted {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 18px 0;
+      margin-top: 7px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .converted div { display: grid; gap: 5px; overflow-wrap: anywhere; }
+    .converted span, .units span { color: var(--muted); font-size: .875rem; }
+    .countdown { padding-top: 17px; }
+    .countdown h3 { font: 600 1.05rem "Space Grotesk", system-ui, sans-serif; }
+    .units { display: flex; gap: 8px; margin-top: 9px; }
+
+    .units div {
+      display: grid;
+      place-items: center;
+      min-width: 76px;
+      padding: 8px;
+      background: #0e1824;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .units strong {
+      font: 700 1.6rem "Space Grotesk", system-ui, sans-serif;
+      color: var(--mint);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 22px 0;
+      color: var(--muted);
+      font-size: .875rem;
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: calc(100% - 36px); }
+      .clock, .planner { padding: 18px; }
+      .clock-time { font-size: clamp(1.85rem, 5.8vw, 3.8rem); }
+      form { grid-template-columns: 1fr 1fr; }
+      .primary { grid-column: 1 / -1; justify-self: start; }
+    }
+
+    @media (max-width: 520px) {
+      .top { height: 59px; }
+      .intro { padding: 36px 0 27px; }
+      .clocks, .converted { grid-template-columns: 1fr; }
+      .clock-time { font-size: clamp(2.4rem, 10vw, 3.15rem); }
+      .orbits { width: 75%; right: -22%; opacity: .55; }
+      .zone-head { align-items: flex-start; }
+      .zone-buttons button { padding-inline: 9px; }
+      .planner-head p { font-size: .95rem; }
+      footer { flex-direction: column; }
+    }
+  </style>
 </head>
+
 <body>
-    <div class="container">
-        <div class="header">
-            <h1 class="title">Universal Times</h1>
-        </div>
-
-        <div class="mode-selector">
-            <button class="mode-btn active" onclick="setMode('current')">Current Time</button>
-            <button class="mode-btn" onclick="setMode('custom')">Specific Time</button>
-        </div>
-        
-        <div class="time-input-container" id="timeInputContainer">
-            <input type="datetime-local" class="time-input" id="customTime" onchange="updateCustomTime()">
-        </div>
-
-        <div class="time-zones" id="timeZones">
-            <!-- Time zones will be populated by JavaScript -->
-        </div>
+  <header>
+    <div class="top wrap">
+      <a class="brand" href="#title">
+        <span class="logo" aria-hidden="true">◷</span> Timebridge
+      </a>
+      <span class="live"><i aria-hidden="true"></i> Live clocks</span>
     </div>
+  </header>
 
-    <script>
-        let currentMode = 'current';
-        let customDateTime = null;
-        let updateInterval;
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div class="orbits" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h1 id="title">Find a time<br> <em>across time zones.</em></h1>
+      <p>Compare live clocks and plan your next community event.</p>
+    </section>
 
-        const timeZones = [
-            // Before UTC (up to 12 hours behind)
-            { name: '🇺🇸 Texas', timezone: 'America/Chicago', symbol: 'CST' },
-            
-            // UTC prominently displayed in the middle
-            { name: '🌍 Universal Time', timezone: 'UTC', symbol: 'UTC', isUTC: true },
-            
-            // After UTC (up to 12 hours ahead)
-            { name: '🇬🇧 United Kingdom', timezone: 'Europe/London', symbol: 'GMT' },
-            { name: '🇵🇹 Portugal', timezone: 'Europe/Lisbon', symbol: 'WET' },
-            { name: '🇪🇸 Spain', timezone: 'Europe/Madrid', symbol: 'CET' },
-            { name: '🇸🇰 Slovakia', timezone: 'Europe/Bratislava', symbol: 'CET' },
-            { name: '🇪🇪 Estonia', timezone: 'Europe/Tallinn', symbol: 'EET' },
-            { name: '🇷🇺 Russia Moscow', timezone: 'Europe/Moscow', symbol: 'MSK' },
-            { name: '🇨🇳 China', timezone: 'Asia/Shanghai', symbol: 'CST' }
-        ];
+    <section class="clocks" aria-label="Live clock comparison">
+      <article class="clock local">
+        <div class="caption"><span class="clock-icon" aria-hidden="true">⌖</span> Your local time</div>
+        <h2 id="local-city"></h2>
+        <div class="clock-time">
+          <time id="local-time"></time><span id="local-period"></span>
+        </div>
+        <div class="clock-bottom">
+          <time id="local-date"></time>
+          <span id="local-offset" class="offset"></span>
+        </div>
+      </article>
 
-        function setMode(mode) {
-            currentMode = mode;
-            
-            // Update button states
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            event.target.classList.add('active');
-            
-            // Show/hide time input
-            const timeInputContainer = document.getElementById('timeInputContainer');
-            if (mode === 'custom') {
-                timeInputContainer.classList.add('active');
-                if (!document.getElementById('customTime').value) {
-                    const now = new Date();
-                    const localISOTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-                    document.getElementById('customTime').value = localISOTime;
-                    updateCustomTime();
-                }
-            } else {
-                timeInputContainer.classList.remove('active');
-                customDateTime = null;
-            }
-            
-            updateAllTimes();
+      <article class="clock remote">
+        <div class="caption"><span class="clock-icon" aria-hidden="true">◎</span> Comparison time</div>
+        <h2 id="remote-city"></h2>
+        <div class="clock-time">
+          <time id="remote-time"></time><span id="remote-period"></span>
+        </div>
+        <div class="clock-bottom">
+          <time id="remote-date"></time>
+          <span id="remote-offset" class="offset"></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="zones" aria-labelledby="zone-title">
+      <div class="zone-head">
+        <h2 id="zone-title">Compare a time zone</h2>
+        <span id="difference"></span>
+      </div>
+      <div id="zones" class="zone-buttons"></div>
+      <label class="all-zones" for="all-zones">
+        All time zones
+        <select id="all-zones"><option value="">Choose a time zone</option></select>
+      </label>
+    </section>
+
+    <section class="planner" aria-labelledby="planner-title">
+      <div class="planner-head">
+        <span class="planner-icon" aria-hidden="true">▦</span>
+        <div>
+          <h2 id="planner-title">Plan an event</h2>
+          <p>Enter an event time in <strong id="event-zone"></strong> to see when it starts in both time zones.</p>
+        </div>
+      </div>
+
+      <form id="event-form">
+        <label>Event date<input required type="date" id="event-date"></label>
+        <label>Local event time<input required type="time" id="event-time"></label>
+        <button type="submit" class="primary">Compare event time</button>
+      </form>
+
+      <p id="event-error" role="alert" hidden></p>
+      <label id="overlap" hidden>Choose which occurrence <select id="occurrence"></select></label>
+
+      <div id="event-results" hidden>
+        <div class="converted" aria-live="polite">
+          <div><span id="event-local-label"></span><strong id="event-local"></strong></div>
+          <div><span id="event-remote-label"></span><strong id="event-remote"></strong></div>
+        </div>
+        <div class="countdown">
+          <h3 id="count-label">Until the event</h3>
+          <div class="units" id="units">
+            <div><strong id="days">0</strong><span>Days</span></div>
+            <div><strong id="hours">0</strong><span>Hours</span></div>
+            <div><strong id="minutes">0</strong><span>Minutes</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>Timebridge</span>
+    <span>Times adjust automatically for daylight saving.</span>
+  </footer>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+    const popularZones = new Map([
+      ['Europe/London', 'London'],
+      ['America/New_York', 'New York'],
+      ['America/Chicago', 'Chicago'],
+      ['America/Los_Angeles', 'Los Angeles'],
+      ['Europe/Paris', 'Paris'],
+      ['Asia/Dubai', 'Dubai'],
+      ['Asia/Kolkata', 'India'],
+      ['Asia/Singapore', 'Singapore'],
+      ['Asia/Tokyo', 'Tokyo'],
+      ['Australia/Sydney', 'Sydney'],
+      ['Pacific/Auckland', 'Auckland'],
+      ['UTC', 'UTC'],
+    ]);
+
+    const zoneNames = new Map([
+      ['UTC', 'UTC'],
+      ['Asia/Kolkata', 'Kolkata'],
+      ['Asia/Calcutta', 'Kolkata'],
+    ]);
+
+    const zoneName = (zone) => zoneNames.get(zone) || zone.split('/').at(-1).replaceAll('_', ' ');
+    const formatters = new Map();
+
+    function formatter(zone, type) {
+      const key = zone + '|' + type;
+      if (!formatters.has(key)) {
+        const options = {
+          clock: { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true },
+          date: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+          event: {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+            timeZoneName: 'short',
+          },
+          offset: { timeZoneName: 'longOffset' },
+          wall: {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hourCycle: 'h23',
+          },
+        };
+        formatters.set(key, new Intl.DateTimeFormat('en-GB', { timeZone: zone, ...options[type] }));
+      }
+      return formatters.get(key);
+    }
+
+    function offsetLabel(instant, zone) {
+      const name = formatter(zone, 'offset').formatToParts(instant)
+        .find(({ type }) => type === 'timeZoneName').value;
+      return name.replace('GMT', 'UTC').replace('−', '-');
+    }
+
+    function offsetMinutes(instant, zone) {
+      const offset = offsetLabel(instant, zone);
+      const match = offset.match(/([+-])(\d{2}):(\d{2})/);
+      return match
+        ? (Number(match[2]) * 60 + Number(match[3])) * (match[1] === '-' ? -1 : 1)
+        : 0;
+    }
+
+    function wallTime(instant, zone) {
+      const values = Object.fromEntries(
+        formatter(zone, 'wall').formatToParts(instant).map(({ type, value }) => [type, value])
+      );
+      return values.year.padStart(4, '0') + '-' + values.month + '-' + values.day
+        + 'T' + values.hour + ':' + values.minute;
+    }
+
+    function eventInstants(value, zone) {
+      const nominal = Date.parse(value + ':00Z');
+      if (!Number.isFinite(nominal)) return [];
+
+      // Try the offsets on both sides of a possible daylight-saving transition.
+      const offsets = new Set();
+      for (let hours = -36; hours <= 36; hours += 6) {
+        offsets.add(offsetMinutes(nominal + hours * 3600000, zone));
+      }
+
+      return [...offsets]
+        .map((offset) => nominal - offset * 60000)
+        .filter((instant) => wallTime(instant, zone) === value)
+        .sort((first, second) => first - second);
+    }
+
+    function start() {
+      let comparisonZone = 'Europe/London';
+      let eventInstant = null;
+      let lastDifference = '';
+
+      function setText(id, value) {
+        const element = byId(id);
+        if (element.textContent !== String(value)) element.textContent = value;
+      }
+
+      function renderClock(prefix, instant, zone) {
+        const parts = formatter(zone, 'clock').formatToParts(instant);
+        const time = parts
+          .filter(({ type }) => ['hour', 'minute', 'second'].includes(type))
+          .map(({ value }) => value)
+          .join(':');
+
+        setText(prefix + '-time', time);
+        setText(prefix + '-period', parts.find(({ type }) => type === 'dayPeriod').value.toUpperCase());
+        setText(prefix + '-date', formatter(zone, 'date').format(instant));
+        setText(prefix + '-offset', offsetLabel(instant, zone));
+      }
+
+      function renderCountdown(now) {
+        if (eventInstant === null) return;
+
+        const remaining = eventInstant - now;
+        const minutes = Math.floor(remaining / 60000);
+        const started = remaining <= 0;
+        const label = started
+          ? 'Event start time has passed'
+          : minutes === 0
+            ? 'Less than a minute until the event'
+            : 'Until the event';
+
+        setText('count-label', label);
+        byId('units').hidden = started || minutes === 0;
+        if (started) return;
+
+        setText('days', Math.floor(minutes / 1440));
+        setText('hours', Math.floor(minutes / 60) % 24);
+        setText('minutes', minutes % 60);
+      }
+
+      function tick() {
+        const now = Date.now();
+        renderClock('local', now, localZone);
+        renderClock('remote', now, comparisonZone);
+
+        const offset = offsetMinutes(now, comparisonZone) - offsetMinutes(now, localZone);
+        const hours = Math.floor(Math.abs(offset) / 60);
+        const minutes = Math.abs(offset) % 60;
+        const duration = [hours && hours + 'h', minutes && minutes + 'm'].filter(Boolean).join(' ');
+        const difference = offset === 0
+          ? 'Same offset right now'
+          : duration + (offset > 0 ? ' ahead of you' : ' behind you');
+
+        if (difference !== lastDifference) {
+          setText('difference', difference);
+          lastDifference = difference;
         }
 
-        function updateCustomTime() {
-            const input = document.getElementById('customTime');
-            if (input.value) {
-                customDateTime = new Date(input.value);
-                updateAllTimes();
-            }
+        renderCountdown(now);
+      }
+
+      function renderEvent() {
+        if (eventInstant === null) return;
+
+        setText('event-local-label', zoneName(localZone) + ' · Your local time');
+        setText('event-remote-label', zoneName(comparisonZone) + ' · Comparison time');
+        setText('event-local', formatter(localZone, 'event').format(eventInstant));
+        setText('event-remote', formatter(comparisonZone, 'event').format(eventInstant));
+        byId('event-results').hidden = false;
+        renderCountdown(Date.now());
+      }
+
+      const quickButtons = new Map();
+      const select = byId('all-zones');
+
+      function setZone(zone) {
+        comparisonZone = zone;
+        setText('remote-city', zone === 'Europe/London' ? 'London, United Kingdom' : zoneName(zone));
+
+        for (const [id, button] of quickButtons) {
+          button.setAttribute('aria-pressed', id === zone);
         }
 
-        function getCurrentTime() {
-            return currentMode === 'current' ? new Date() : (customDateTime || new Date());
+        select.value = zone;
+        tick();
+        renderEvent();
+      }
+
+      for (const [zone, label] of popularZones) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', () => setZone(zone));
+        quickButtons.set(zone, button);
+        byId('zones').append(button);
+      }
+
+      const zones = new Set([
+        ...popularZones.keys(),
+        ...(Intl.supportedValuesOf?.('timeZone') || []),
+        localZone,
+      ]);
+
+      for (const zone of [...zones].sort()) {
+        select.add(new Option(zone.replaceAll('_', ' ').replaceAll('/', ' / '), zone));
+      }
+
+      select.addEventListener('change', () => {
+        if (select.value) setZone(select.value);
+        else select.value = comparisonZone;
+      });
+
+      function clearEvent() {
+        eventInstant = null;
+        byId('event-results').hidden = true;
+        byId('overlap').hidden = true;
+        byId('event-error').hidden = true;
+      }
+
+      byId('event-form').addEventListener('input', clearEvent);
+      byId('event-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearEvent();
+
+        const value = byId('event-date').value + 'T' + byId('event-time').value;
+        const instants = eventInstants(value, localZone);
+
+        if (!instants.length) {
+          setText('event-error', 'This local time does not occur. Choose a different time on this date.');
+          byId('event-error').hidden = false;
+          return;
         }
 
-        function formatTime(date, timezone) {
-            const options = {
-                timeZone: timezone === 'UTC' ? 'UTC' : timezone,
-                hour12: false,
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            };
-            return date.toLocaleTimeString('en-US', options);
+        if (instants.length > 1) {
+          const occurrence = byId('occurrence');
+          occurrence.replaceChildren(...instants.map((instant, index) => new Option(
+            (index === 0 ? 'First' : 'Second') + ' occurrence · ' + offsetLabel(instant, localZone),
+            instant
+          )));
+          byId('overlap').hidden = false;
         }
 
-        function formatDate(date, timezone) {
-            const options = {
-                timeZone: timezone === 'UTC' ? 'UTC' : timezone,
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-            };
-            return date.toLocaleDateString('en-US', options);
-        }
+        eventInstant = instants[0];
+        renderEvent();
+      });
 
-        function getUTCOffset(date, timezone) {
-            if (timezone === 'UTC') {
-                return 'UTC+0';
-            }
-            
-            // Create dates in UTC and target timezone
-            const utcTime = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
-            const localTime = new Date(date.toLocaleString('en-US', { timeZone: timezone }));
-            
-            // Calculate offset in minutes
-            const offsetMinutes = (localTime.getTime() - utcTime.getTime()) / (1000 * 60);
-            const offsetHours = offsetMinutes / 60;
-            
-            // Format offset
-            const sign = offsetHours >= 0 ? '+' : '';
-            const hours = Math.floor(Math.abs(offsetHours));
-            const minutes = Math.abs(offsetMinutes) % 60;
-            
-            if (minutes === 0) {
-                return `UTC${sign}${offsetHours}`;
-            } else {
-                return `UTC${sign}${hours}:${minutes.toString().padStart(2, '0')}`;
-            }
-        }
+      byId('occurrence').addEventListener('change', (event) => {
+        eventInstant = Number(event.target.value);
+        renderEvent();
+      });
 
-        function createTimeCard(zone) {
-            const currentTime = getCurrentTime();
-            const time = formatTime(currentTime, zone.timezone);
-            const date = formatDate(currentTime, zone.timezone);
-            const offset = getUTCOffset(currentTime, zone.timezone);
-            
-            const cardClass = zone.isUTC ? 'time-card utc-card' : 'time-card';
-            const pulseClass = currentMode === 'current' ? 'pulse' : '';
-            
-            return `
-                <div class="${cardClass}">
-                    <div class="location">${zone.name} (${zone.symbol})</div>
-                    <div class="time ${pulseClass}">${time}</div>
-                    <div class="date">${date}</div>
-                    <div class="offset">${offset}</div>
-                </div>
-            `;
-        }
+      setText('local-city', zoneName(localZone));
+      setText('event-zone', zoneName(localZone));
 
-        function updateAllTimes() {
-            const container = document.getElementById('timeZones');
-            let html = '';
-            
-            // Find UTC index
-            const utcIndex = timeZones.findIndex(zone => zone.isUTC);
-            
-            // Add zones before UTC
-            for (let i = 0; i < utcIndex; i++) {
-                html += createTimeCard(timeZones[i]);
-            }
-            
-            // Add UTC section
-            html += '<div class="utc-section">';
-            html += createTimeCard(timeZones[utcIndex]);
-            html += '</div>';
-            
-            // Add zones after UTC
-            for (let i = utcIndex + 1; i < timeZones.length; i++) {
-                html += createTimeCard(timeZones[i]);
-            }
-            
-            container.innerHTML = html;
-        }
+      const [date, time] = wallTime(Date.now() + 3600000, localZone).split('T');
+      byId('event-date').value = date;
+      byId('event-time').value = time;
 
-        function startClock() {
-            if (updateInterval) {
-                clearInterval(updateInterval);
-            }
-            
-            if (currentMode === 'current') {
-                updateInterval = setInterval(updateAllTimes, 1000);
-            }
-            updateAllTimes();
-        }
+      setZone(comparisonZone);
+      setInterval(tick, 1000);
+    }
 
-        // Initialize the clock
-        startClock();
-        
-        // Update clock when mode changes
-        document.addEventListener('DOMContentLoaded', () => {
-            startClock();
-        });
-    </script>
+    start();
+  </script>
 </body>
 </html>
